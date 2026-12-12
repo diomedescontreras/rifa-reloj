@@ -3,94 +3,306 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rifa del Reloj</title>
+<title>Rifa Reloj TEMPUS · $8.000</title>
+<meta property="og:title" content="Rifa Reloj TEMPUS · Número a $8.000">
+<meta property="og:description" content="Escoge tu número del 00 al 99. Se juega con Sinuano Noche el 24 de diciembre.">
+<meta property="og:image" content="img/flyer.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:16px}
-  .carton{width:100%;max-width:560px;background:#1e293b;border:3px solid #eab308;border-radius:18px;padding:18px}
-  h1{margin:0;text-align:center;color:#eab308;font-size:1.9rem}
-  .sub{text-align:center;margin:6px 0 14px;color:#cbd5e1}
-  .precio{font-size:1.4rem;font-weight:700;color:#fff}
-  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
-  .n{aspect-ratio:1;border:none;border-radius:7px;font-weight:700;font-size:clamp(.75rem,3vw,1rem);cursor:pointer;background:#f8fafc;color:#0f172a;position:relative}
-  .n:hover:not(:disabled){background:#fde047}
-  .n:disabled{cursor:not-allowed}
-  .n.apartado{background:#f59e0b;color:#451a03}
-  .n.pagado{background:#475569;color:#94a3b8;text-decoration:line-through}
-  .n.pagado::after,.n.apartado::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:#dc2626;transform:rotate(-35deg)}
-  .leyenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px;font-size:.85rem}
-  .leyenda span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
-  .info{text-align:center;font-size:.85rem;color:#94a3b8;margin-top:10px}
-  dialog{border:none;border-radius:14px;padding:20px;max-width:340px;width:90%}
-  dialog h2{margin-top:0}
-  dialog input{width:100%;padding:10px;font-size:1rem;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 12px}
-  .btns{display:flex;gap:8px;justify-content:flex-end}
-  .btns button{padding:10px 14px;border:none;border-radius:8px;font-weight:700;cursor:pointer}
-  .ok{background:#16a34a;color:#fff}.cancel{background:#e2e8f0}
+:root{
+  --negro:#05070d; --noche:#0a1020; --azul:#0f2a5c; --azul2:#1d4ed8; --cielo:#60a5fa;
+  --blanco:#f8fafc; --gris:#94a3b8; --linea:rgba(148,163,184,.18);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--negro);color:var(--blanco);line-height:1.5;
+  background-image:radial-gradient(ellipse at top,rgba(29,78,216,.25),transparent 60%),radial-gradient(ellipse at bottom,rgba(15,42,92,.5),transparent 60%);background-attachment:fixed}
+img{display:block;max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+/* HERO */
+.hero{position:relative;min-height:92vh;display:grid;place-items:center;text-align:center;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:url(img/muneca1.jpg) center 70%/cover;filter:blur(2px) brightness(.35) saturate(.8);transform:scale(1.05);z-index:-2}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,13,.2),rgba(5,7,13,.6) 60%,var(--negro));z-index:-1}
+.eyebrow{letter-spacing:.45em;font-size:.75rem;color:var(--cielo);font-weight:600;text-transform:uppercase}
+.hero h1{font-family:"Playfair Display",serif;font-size:clamp(3rem,11vw,6.5rem);line-height:1;margin:.25em 0 .1em;
+  background:linear-gradient(180deg,#fff 30%,#9cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h2{font-weight:300;font-size:clamp(1.1rem,3.5vw,1.6rem);letter-spacing:.2em;text-transform:uppercase}
+.hero h2 b{font-weight:900}
+.precio-tag{display:inline-flex;flex-direction:column;margin:28px 0 22px;padding:14px 38px;border:1px solid rgba(96,165,250,.5);border-radius:999px;
+  background:linear-gradient(135deg,rgba(15,42,92,.85),rgba(5,7,13,.85));box-shadow:0 0 40px rgba(29,78,216,.35)}
+.precio-tag small{font-size:.75rem;letter-spacing:.25em;color:var(--gris);text-transform:uppercase}
+.precio-tag strong{font-size:clamp(2.2rem,8vw,3.2rem);font-weight:900;line-height:1.1}
+.datos{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:.9rem}
+.chip{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--linea);backdrop-filter:blur(6px)}
+.cta{display:inline-block;margin-top:30px;padding:16px 42px;border-radius:999px;background:linear-gradient(135deg,var(--azul2),#2563eb 50%,var(--cielo));
+  color:#fff;font-weight:800;text-decoration:none;letter-spacing:.08em;box-shadow:0 10px 30px rgba(37,99,235,.45);transition:transform .2s}
+.cta:hover{transform:translateY(-2px)}
+
+/* GALERÍA */
+section{padding:70px 0}
+.titulo{text-align:center;margin-bottom:34px}
+.titulo h3{font-family:"Playfair Display",serif;font-size:clamp(1.8rem,5vw,2.6rem)}
+.titulo p{color:var(--gris)}
+.linea{width:70px;height:3px;margin:12px auto 0;background:linear-gradient(90deg,transparent,var(--cielo),transparent)}
+.galeria{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.galeria figure{overflow:hidden;border-radius:16px;border:1px solid var(--linea);aspect-ratio:3/4}
+.galeria img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.galeria figure:hover img{transform:scale(1.07)}
+@media(max-width:700px){.galeria{grid-template-columns:repeat(2,1fr)}}
+
+/* CARTÓN */
+.carton{position:relative;max-width:720px;margin:0 auto;padding:26px 22px 22px;border-radius:24px;
+  background:linear-gradient(160deg,#0d1b3a,#060a14 70%);border:1px solid rgba(96,165,250,.35);
+  box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.carton::before{content:"";position:absolute;inset:8px;border:1px dashed rgba(96,165,250,.25);border-radius:18px;pointer-events:none}
+.carton-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.carton-head h4{font-family:"Playfair Display",serif;font-size:1.5rem}
+.contador{font-size:.85rem;color:var(--gris)}
+.contador b{color:var(--cielo);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.n{position:relative;aspect-ratio:1;border:none;border-radius:10px;font:800 clamp(.8rem,2.8vw,1.15rem) Montserrat,sans-serif;cursor:pointer;
+  color:var(--negro);background:linear-gradient(180deg,#fff,#dbe6f5);box-shadow:0 2px 0 #9fb3cf;transition:transform .15s,box-shadow .15s}
+.n:hover:not(:disabled){transform:translateY(-2px) scale(1.06);background:linear-gradient(180deg,#bfdbfe,#60a5fa);box-shadow:0 6px 16px rgba(96,165,250,.5)}
+.n:disabled{cursor:not-allowed;box-shadow:none}
+.n.apartado{background:linear-gradient(180deg,#1e3a8a,#172554);color:#93c5fd}
+.n.pagado{background:#111827;color:#475569}
+.n.apartado::after,.n.pagado::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:3px;border-radius:2px;transform:rotate(-38deg)}
+.n.apartado::after{background:#60a5fa}
+.n.pagado::after{background:#ef4444}
+.leyenda{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:.8rem;color:var(--gris)}
+.leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.cargando{text-align:center;color:var(--gris);padding:30px;grid-column:1/-1}
+
+/* PASOS */
+.pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:p}
+.paso{padding:22px 18px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid var(--linea);counter-increment:p}
+.paso::before{content:counter(p);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;margin-bottom:12px;font-weight:900;
+  background:linear-gradient(135deg,var(--azul2),var(--cielo))}
+.paso h5{font-size:1rem;margin-bottom:6px}
+.paso p{font-size:.88rem;color:var(--gris)}
+@media(max-width:800px){.pasos{grid-template-columns:1fr 1fr}}
+
+/* REGLAS */
+.reglas{max-width:820px;margin:0 auto;padding:30px;border-radius:22px;background:linear-gradient(160deg,rgba(15,42,92,.55),rgba(5,7,13,.8));border:1px solid rgba(96,165,250,.3)}
+.alerta{display:flex;gap:14px;align-items:center;padding:16px 18px;margin-bottom:22px;border-radius:14px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.45);font-weight:700}
+.alerta span{font-size:1.6rem}
+.reglas ol{padding-left:22px;display:grid;gap:12px}
+.reglas li{padding-left:6px}
+.reglas li::marker{color:var(--cielo);font-weight:900}
+.reglas strong{color:#fff}
+
+footer{text-align:center;padding:40px 18px 60px;color:var(--gris);font-size:.85rem;border-top:1px solid var(--linea)}
+
+/* MODAL */
+dialog{border:none;padding:0;border-radius:22px;width:min(440px,92vw);background:linear-gradient(160deg,#0d1b3a,#05070d);color:var(--blanco);
+  box-shadow:0 30px 90px rgba(0,0,0,.8);border:1px solid rgba(96,165,250,.35)}
+dialog::backdrop{background:rgba(2,4,10,.75);backdrop-filter:blur(4px)}
+.modal{padding:26px}
+.modal-num{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 10px;border-radius:20px;font-size:2.4rem;font-weight:900;color:var(--negro);
+  background:linear-gradient(180deg,#fff,#bfdbfe);box-shadow:0 0 30px rgba(96,165,250,.5)}
+.modal h3{text-align:center;font-family:"Playfair Display",serif;font-size:1.5rem}
+.modal .sub{text-align:center;color:var(--gris);font-size:.88rem;margin-bottom:18px}
+label{display:block;font-size:.8rem;font-weight:600;letter-spacing:.05em;color:#cbd5e1;margin:12px 0 5px}
+input,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--linea);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:1rem}
+input:focus,textarea:focus{outline:2px solid var(--azul2);border-color:transparent}
+textarea{resize:vertical;min-height:70px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.82rem;color:#cbd5e1;font-weight:400;letter-spacing:0}
+.check input{width:18px;height:18px;margin-top:2px;flex:none}
+.acciones{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;padding:14px;border:none;border-radius:12px;font:800 .95rem Montserrat,sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.btn-sec{background:rgba(255,255,255,.08);color:#fff}
+.btn-pri{background:linear-gradient(135deg,var(--azul2),var(--cielo));color:#fff}
+.btn-wa{background:#22c55e;color:#04210f;display:block;margin-top:14px}
+.btn:disabled{opacity:.6;cursor:wait}
+.error{color:#fca5a5;font-size:.85rem;margin-top:10px;text-align:center;min-height:1em}
+.ok-icon{font-size:3rem;text-align:center}
 </style>
 </head>
 <body>
-<main class="carton">
-  <h1>🎟️ RIFA DE UN <span id="premio">RELOJ</span> ⌚</h1>
-  <p class="sub">Valor del número: <span class="precio" id="precio">$8,000</span><br>Sorteo: <span id="fecha"></span></p>
-  <div class="grid" id="grid"></div>
-  <div class="leyenda">
-    <span style="--c:#f8fafc">Disponible</span>
-    <span style="--c:#f59e0b">Apartado (pago pendiente)</span>
-    <span style="--c:#475569">Vendido</span>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Gran rifa de navidad</p>
+    <h1>RIFA</h1>
+    <h2>Reloj <b>TEMPUS</b></h2>
+    <div class="precio-tag"><small>Valor del número</small><strong id="precio">$8.000</strong></div>
+    <div class="datos">
+      <span class="chip">📅 Se juega por <b id="loteria">Sinuano Noche</b> · <b id="fecha">24 de diciembre</b></span>
+      <span class="chip">📍 Entrega directa donde esté el ganador</span>
+    </div>
+    <a href="#carton" class="cta">ESCOGER MI NÚMERO</a>
   </div>
-  <p class="info">Toca un número disponible, escribe tu nombre y envía el mensaje por WhatsApp. Tu número queda confirmado al recibir el pago.<br>Disponibles: <b id="disp">–</b> de 100</p>
-</main>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="titulo"><h3>El premio</h3><p>Reloj TEMPUS con cristal de zafiro, cronógrafo y estuche original</p><div class="linea"></div></div>
+    <div class="galeria">
+      <figure><img src="img/muneca1.jpg" alt="Reloj TEMPUS en la muñeca" loading="lazy"></figure>
+      <figure><img src="img/caja1.jpg" alt="Reloj TEMPUS en su estuche" loading="lazy"></figure>
+      <figure><img src="img/muneca2.jpg" alt="Reloj TEMPUS puesto" loading="lazy"></figure>
+      <figure><img src="img/caja2.jpg" alt="Estuche TEMPUS con garantía" loading="lazy"></figure>
+    </div>
+  </div>
+</section>
+
+<section id="carton">
+  <div class="wrap">
+    <div class="titulo"><h3>Escoge tu número</h3><p>Del 00 al 99 · Toca un número disponible</p><div class="linea"></div></div>
+    <div class="carton">
+      <div class="carton-head">
+        <h4>Cartón de la rifa</h4>
+        <div class="contador">Disponibles <b id="disp">–</b> / 100</div>
+      </div>
+      <div class="grid" id="grid"><p class="cargando">Cargando números…</p></div>
+      <div class="leyenda">
+        <span><i style="background:#eef3fa"></i>Disponible</span>
+        <span><i style="background:#1e3a8a"></i>Apartado · pago pendiente</span>
+        <span><i style="background:#111827;outline:1px solid #ef4444"></i>Pagado · confirmado</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="titulo"><h3>¿Cómo participar?</h3><div class="linea"></div></div>
+    <div class="pasos">
+      <div class="paso"><h5>Escoge tu número</h5><p>Toca cualquier número libre del cartón (00 al 99).</p></div>
+      <div class="paso"><h5>Llena tus datos</h5><p>Nombre, teléfono y dirección. El número queda apartado para ti.</p></div>
+      <div class="paso"><h5>Paga $8.000</h5><p>Envía el comprobante por WhatsApp para confirmar tu número.</p></div>
+      <div class="paso"><h5>¡Listo para jugar!</h5><p>Al verificar tu pago, tu número queda confirmado en el cartón.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="reglas">
+  <div class="wrap">
+    <div class="titulo"><h3>Reglas de la rifa</h3><p>Léelas antes de participar</p><div class="linea"></div></div>
+    <div class="reglas">
+      <div class="alerta"><span>⚠️</span>Si el valor del número no es pagado antes de que se juegue la rifa, el premio NO se entregará aunque el número resulte ganador.</div>
+      <ol>
+        <li>Cada número tiene un valor de <strong id="precio2">$8.000</strong>. Los números van del <strong>00 al 99</strong>.</li>
+        <li>Al escoger un número y registrar tus datos, el número queda <strong>apartado</strong> y nadie más puede escogerlo.</li>
+        <li>El número solo participa cuando el organizador <strong>confirma el pago</strong>. En el cartón aparecerá como <strong>Pagado</strong>.</li>
+        <li>Los números apartados que <strong>no se paguen</strong> pueden ser liberados para que otra persona los compre.</li>
+        <li>La rifa se juega con las <strong>dos últimas cifras</strong> del resultado de la lotería <strong id="loteria2">Sinuano Noche</strong> del <strong id="fecha2">24 de diciembre</strong>.</li>
+        <li>Si el número ganador no fue vendido o no fue pagado, <strong>el premio no se entrega</strong> por ese número.</li>
+        <li>El premio se entrega directamente en el punto donde se encuentre el ganador, verificando su identidad con los datos registrados.</li>
+        <li>No se hacen devoluciones de dinero una vez confirmado el pago.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer>Rifa Reloj TEMPUS · ¿Dudas? Escríbenos por <a id="waFooter" href="#" style="color:var(--cielo)">WhatsApp</a></footer>
 
 <dialog id="dlg">
-  <form method="dialog" id="form">
-    <h2>Número <span id="dnum"></span></h2>
-    <label>Tu nombre completo</label>
-    <input id="nombre" required autocomplete="name">
-    <div class="btns">
-      <button type="button" class="cancel" id="cancel">Cancelar</button>
-      <button class="ok">Enviar por WhatsApp</button>
-    </div>
-  </form>
+  <div class="modal" id="paso1">
+    <div class="modal-num" id="dnum">00</div>
+    <h3>Apartar este número</h3>
+    <p class="sub">Llena tus datos para reservarlo</p>
+    <form id="form">
+      <label for="nombre">Nombre completo</label>
+      <input id="nombre" required autocomplete="name" maxlength="100">
+      <label for="telefono">Teléfono / WhatsApp</label>
+      <input id="telefono" required type="tel" autocomplete="tel" inputmode="tel" maxlength="30">
+      <label for="direccion">Dirección</label>
+      <textarea id="direccion" required autocomplete="street-address" maxlength="200"></textarea>
+      <label class="check"><input type="checkbox" required> Acepto las reglas: si no pago antes del sorteo, mi número no gana.</label>
+      <p class="error" id="err"></p>
+      <div class="acciones">
+        <button type="button" class="btn btn-sec" id="cancel">Cancelar</button>
+        <button class="btn btn-pri" id="enviar">Apartar número</button>
+      </div>
+    </form>
+  </div>
+  <div class="modal" id="paso2" hidden>
+    <div class="ok-icon">✅</div>
+    <h3>¡Número <span id="okNum"></span> apartado!</h3>
+    <p class="sub">Ahora envía tu pago de <b id="okPrecio"></b> y el comprobante por WhatsApp. Tu número participa solo cuando se confirme el pago.</p>
+    <a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+    <div class="acciones"><button type="button" class="btn btn-sec" id="cerrar">Cerrar</button></div>
+  </div>
 </dialog>
 
 <script>
-const fmt = n => n.toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
+const fmt = n => '$' + Number(n).toLocaleString('es-CO');
 let cfg, elegido;
-const local = JSON.parse(localStorage.getItem('misApartados') || '[]');
 
 async function cargar(){
-  const r = await fetch('numeros.json?t=' + Date.now(), {cache:'no-store'});
-  cfg = await r.json();
-  document.getElementById('premio').textContent = cfg.premio.toUpperCase();
-  document.getElementById('precio').textContent = fmt(cfg.precio);
-  document.getElementById('fecha').textContent = cfg.fechaSorteo;
-  const pag = new Set(cfg.pagados.map(Number)), apa = new Set(cfg.apartados.map(Number));
-  local.forEach(n => { if(!pag.has(n)) apa.add(n); });
-  const g = document.getElementById('grid'); g.innerHTML = '';
+  if(!cfg){
+    cfg = await (await fetch('numeros.json?t=' + Date.now(), {cache:'no-store'})).json();
+    ['precio','precio2'].forEach(i => $(i).textContent = fmt(cfg.precio));
+    ['loteria','loteria2'].forEach(i => $(i).textContent = cfg.loteria);
+    ['fecha','fecha2'].forEach(i => $(i).textContent = cfg.fechaSorteo);
+    $('waFooter').href = 'https://wa.me/' + cfg.whatsapp;
+  }
+  let estados = {};
+  try{
+    if(cfg.apiUrl){
+      const r = await (await fetch(cfg.apiUrl + '?t=' + Date.now())).json();
+      estados = r.estados || {};
+    } else {
+      const j = await (await fetch('numeros.json?t=' + Date.now(), {cache:'no-store'})).json();
+      j.apartados.forEach(n => estados[n] = 'apartado');
+      j.pagados.forEach(n => estados[n] = 'pagado');
+    }
+  }catch(e){ console.error(e); }
+  pintar(estados);
+}
+
+function pintar(estados){
+  const g = $('grid'); g.innerHTML = '';
   let disp = 0;
   for(let i=0;i<100;i++){
     const b = document.createElement('button');
     b.className = 'n'; b.textContent = pad(i);
-    if(pag.has(i)){ b.classList.add('pagado'); b.disabled = true; b.title='Vendido'; }
-    else if(apa.has(i)){ b.classList.add('apartado'); b.disabled = true; b.title='Apartado'; }
+    const e = estados[i];
+    if(e){ b.classList.add(e); b.disabled = true; b.title = e === 'pagado' ? 'Pagado' : 'Apartado'; }
     else { disp++; b.onclick = () => abrir(i); }
     g.appendChild(b);
   }
-  document.getElementById('disp').textContent = disp;
+  $('disp').textContent = disp;
 }
-function abrir(i){ elegido = i; document.getElementById('dnum').textContent = pad(i); document.getElementById('dlg').showModal(); }
-document.getElementById('cancel').onclick = () => document.getElementById('dlg').close();
-document.getElementById('form').onsubmit = () => {
-  const nombre = document.getElementById('nombre').value.trim();
-  if(!nombre) return false;
-  const msg = `¡Hola! Quiero el número *${pad(elegido)}* de la rifa del ${cfg.premio} (${fmt(cfg.precio)}).\nNombre: ${nombre}\nEn seguida envío el comprobante de pago.`;
-  local.push(elegido); localStorage.setItem('misApartados', JSON.stringify(local));
-  window.open(`https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
-  cargar();
+
+function abrir(i){
+  elegido = i; $('dnum').textContent = pad(i); $('err').textContent = '';
+  $('paso1').hidden = false; $('paso2').hidden = true; $('dlg').showModal();
+}
+$('cancel').onclick = $('cerrar').onclick = () => $('dlg').close();
+
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  const datos = {numero: elegido, nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim(), direccion: $('direccion').value.trim()};
+  $('enviar').disabled = true; $('enviar').textContent = 'Apartando…'; $('err').textContent = '';
+  try{
+    if(cfg.apiUrl){
+      const r = await (await fetch(cfg.apiUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(datos)})).json();
+      if(!r.ok){
+        $('err').textContent = r.error === 'ocupado' ? 'Ese número acaba de ser apartado por otra persona. Escoge otro.' : 'Revisa tus datos e intenta de nuevo.';
+        if(r.error === 'ocupado') cargar();
+        return;
+      }
+    }
+    const msg = `¡Hola! Aparté el número *${pad(elegido)}* de la rifa del ${cfg.premio} (${fmt(cfg.precio)}).\n\nNombre: ${datos.nombre}\nTeléfono: ${datos.telefono}\nDirección: ${datos.direccion}\n\nTe envío el comprobante de pago.`;
+    $('waBtn').href = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(msg)}`;
+    $('okNum').textContent = pad(elegido); $('okPrecio').textContent = fmt(cfg.precio);
+    $('paso1').hidden = true; $('paso2').hidden = false;
+    $('form').reset();
+    cargar();
+  }catch(e){
+    $('err').textContent = 'No hay conexión. Intenta de nuevo.';
+  }finally{
+    $('enviar').disabled = false; $('enviar').textContent = 'Apartar número';
+  }
 };
-cargar(); setInterval(cargar, 60000);
+
+cargar(); setInterval(cargar, 30000);
 </script>
 </body>
 </html>

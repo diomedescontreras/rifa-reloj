@@ -1,8 +1,10 @@
 {
-  "whatsapp": "521XXXXXXXXXX",
-  "premio": "Reloj",
+  "apiUrl": "",
+  "whatsapp": "57XXXXXXXXXX",
+  "premio": "Reloj TEMPUS",
   "precio": 8000,
-  "fechaSorteo": "Por definir",
+  "loteria": "Sinuano Noche",
+  "fechaSorteo": "24 de diciembre",
   "apartados": [],
   "pagados": []
 }
