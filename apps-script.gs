@@ -78,9 +78,9 @@ function doPost(e) {
     const lista = [...new Set((d.numeros || [d.numero]).map(Number))];
     const nombre = String(d.nombre || '').trim().slice(0, 100);
     const tel = String(d.telefono || '').trim().slice(0, 30);
-    const dir = String(d.direccion || '').trim().slice(0, 200);
+    const dir = String(d.direccion || '').trim().slice(0, 200) || 'Sin dirección';
     const validos = lista.length > 0 && lista.length <= 20 && lista.every(n => Number.isInteger(n) && n >= 0 && n <= 99);
-    if (!validos || !nombre || !tel || !dir) return json_({ ok: false, error: 'Datos incompletos' });
+    if (!validos || !nombre || !tel) return json_({ ok: false, error: 'Datos incompletos' });
     const tomados = new Set(filas_().map(f => f.numero));
     const ocupados = lista.filter(n => tomados.has(n));
     if (ocupados.length) return json_({ ok: false, error: 'ocupado', ocupados: ocupados });

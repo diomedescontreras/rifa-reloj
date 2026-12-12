@@ -208,7 +208,7 @@ footer{padding-bottom:120px!important}
     <div class="titulo"><h3>¿Cómo participar?</h3><div class="linea"></div></div>
     <div class="pasos">
       <div class="paso"><h5>Escoge tus números</h5><p>Elige cuántos números quieres y luego tócalos en el cartón (00 al 99).</p></div>
-      <div class="paso"><h5>Llena tus datos</h5><p>Nombre, teléfono y dirección. El número queda apartado para ti.</p></div>
+      <div class="paso"><h5>Llena tus datos</h5><p>Nombre y teléfono (dirección opcional). El número queda apartado para ti.</p></div>
       <div class="paso"><h5>Paga $8.000</h5><p>Envía el comprobante por WhatsApp para confirmar tu número.</p></div>
       <div class="paso"><h5>¡Listo para jugar!</h5><p>Al verificar tu pago, te confirmamos por WhatsApp que tu número ya juega.</p></div>
     </div>
@@ -281,8 +281,8 @@ footer{padding-bottom:120px!important}
       <input id="nombre" required autocomplete="name" maxlength="100">
       <label for="telefono">Teléfono / WhatsApp</label>
       <input id="telefono" required type="tel" autocomplete="tel" inputmode="tel" maxlength="30">
-      <label for="direccion">Dirección</label>
-      <textarea id="direccion" required autocomplete="street-address" maxlength="200"></textarea>
+      <label for="direccion">Dirección <span style="color:var(--gris);font-weight:400">(opcional)</span></label>
+      <textarea id="direccion" autocomplete="street-address" maxlength="200"></textarea>
       <label class="check"><input type="checkbox" required> Acepto las reglas: si no pago antes del sorteo, mis números no ganan.</label>
       <p class="error" id="err"></p>
       <div class="acciones">
@@ -404,7 +404,7 @@ $('cancel').onclick = $('cerrar').onclick = () => $('dlg').close();
 $('form').onsubmit = async ev => {
   ev.preventDefault();
   const numeros = sel.slice().sort((a,b)=>a-b);
-  const datos = {numeros, nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim(), direccion: $('direccion').value.trim()};
+  const datos = {numeros, nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim(), direccion: $('direccion').value.trim() || 'Sin dirección'};
   $('enviar').disabled = true; $('enviar').textContent = 'Apartando…'; $('err').textContent = '';
   try{
     if(cfg.apiUrl){
