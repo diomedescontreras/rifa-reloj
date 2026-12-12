@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rifa del Reloj</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f172a;color:#f8fafc;display:flex;justify-content:center;padding:16px}
+  .carton{width:100%;max-width:560px;background:#1e293b;border:3px solid #eab308;border-radius:18px;padding:18px}
+  h1{margin:0;text-align:center;color:#eab308;font-size:1.9rem}
+  .sub{text-align:center;margin:6px 0 14px;color:#cbd5e1}
+  .precio{font-size:1.4rem;font-weight:700;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+  .n{aspect-ratio:1;border:none;border-radius:7px;font-weight:700;font-size:clamp(.75rem,3vw,1rem);cursor:pointer;background:#f8fafc;color:#0f172a;position:relative}
+  .n:hover:not(:disabled){background:#fde047}
+  .n:disabled{cursor:not-allowed}
+  .n.apartado{background:#f59e0b;color:#451a03}
+  .n.pagado{background:#475569;color:#94a3b8;text-decoration:line-through}
+  .n.pagado::after,.n.apartado::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:#dc2626;transform:rotate(-35deg)}
+  .leyenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px;font-size:.85rem}
+  .leyenda span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+  .info{text-align:center;font-size:.85rem;color:#94a3b8;margin-top:10px}
+  dialog{border:none;border-radius:14px;padding:20px;max-width:340px;width:90%}
+  dialog h2{margin-top:0}
+  dialog input{width:100%;padding:10px;font-size:1rem;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 12px}
+  .btns{display:flex;gap:8px;justify-content:flex-end}
+  .btns button{padding:10px 14px;border:none;border-radius:8px;font-weight:700;cursor:pointer}
+  .ok{background:#16a34a;color:#fff}.cancel{background:#e2e8f0}
+</style>
+</head>
+<body>
+<main class="carton">
+  <h1>🎟️ RIFA DE UN <span id="premio">RELOJ</span> ⌚</h1>
+  <p class="sub">Valor del número: <span class="precio" id="precio">$8,000</span><br>Sorteo: <span id="fecha"></span></p>
+  <div class="grid" id="grid"></div>
+  <div class="leyenda">
+    <span style="--c:#f8fafc">Disponible</span>
+    <span style="--c:#f59e0b">Apartado (pago pendiente)</span>
+    <span style="--c:#475569">Vendido</span>
+  </div>
+  <p class="info">Toca un número disponible, escribe tu nombre y envía el mensaje por WhatsApp. Tu número queda confirmado al recibir el pago.<br>Disponibles: <b id="disp">–</b> de 100</p>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2>Número <span id="dnum"></span></h2>
+    <label>Tu nombre completo</label>
+    <input id="nombre" required autocomplete="name">
+    <div class="btns">
+      <button type="button" class="cancel" id="cancel">Cancelar</button>
+      <button class="ok">Enviar por WhatsApp</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const fmt = n => n.toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const pad = n => String(n).padStart(2,'0');
+let cfg, elegido;
+const local = JSON.parse(localStorage.getItem('misApartados') || '[]');
+
+async function cargar(){
+  const r = await fetch('numeros.json?t=' + Date.now(), {cache:'no-store'});
+  cfg = await r.json();
+  document.getElementById('premio').textContent = cfg.premio.toUpperCase();
+  document.getElementById('precio').textContent = fmt(cfg.precio);
+  document.getElementById('fecha').textContent = cfg.fechaSorteo;
+  const pag = new Set(cfg.pagados.map(Number)), apa = new Set(cfg.apartados.map(Number));
+  local.forEach(n => { if(!pag.has(n)) apa.add(n); });
+  const g = document.getElementById('grid'); g.innerHTML = '';
+  let disp = 0;
+  for(let i=0;i<100;i++){
+    const b = document.createElement('button');
+    b.className = 'n'; b.textContent = pad(i);
+    if(pag.has(i)){ b.classList.add('pagado'); b.disabled = true; b.title='Vendido'; }
+    else if(apa.has(i)){ b.classList.add('apartado'); b.disabled = true; b.title='Apartado'; }
+    else { disp++; b.onclick = () => abrir(i); }
+    g.appendChild(b);
+  }
+  document.getElementById('disp').textContent = disp;
+}
+function abrir(i){ elegido = i; document.getElementById('dnum').textContent = pad(i); document.getElementById('dlg').showModal(); }
+document.getElementById('cancel').onclick = () => document.getElementById('dlg').close();
+document.getElementById('form').onsubmit = () => {
+  const nombre = document.getElementById('nombre').value.trim();
+  if(!nombre) return false;
+  const msg = `¡Hola! Quiero el número *${pad(elegido)}* de la rifa del ${cfg.premio} (${fmt(cfg.precio)}).\nNombre: ${nombre}\nEn seguida envío el comprobante de pago.`;
+  local.push(elegido); localStorage.setItem('misApartados', JSON.stringify(local));
+  window.open(`https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+  cargar();
+};
+cargar(); setInterval(cargar, 60000);
+</script>
+</body>
+</html>
