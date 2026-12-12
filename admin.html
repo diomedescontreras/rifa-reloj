@@ -21,6 +21,7 @@ input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--lin
 .btn{padding:12px 16px;border:none;border-radius:12px;font:800 .85rem Montserrat,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--azul2),var(--cielo))}
 .btn.full{width:100%;margin-top:12px;padding:14px}
 .btn.sm{padding:8px 11px;font-size:.75rem;border-radius:9px}
+.btn.wa{background:#25d366;color:#04210f}
 .btn.verde{background:var(--verde);color:#04210f}
 .btn.gris{background:rgba(255,255,255,.1)}
 .btn.rojo{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
@@ -177,12 +178,35 @@ function lista(){
       </div>
       <div class="acc"></div>`;
     const acc = d.querySelector('.acc');
+    if(!f.pagado) acc.append(enlace('📩 Avisar apartado', 'wa', waLink(f, false)));
+    else acc.append(enlace('✅ Avisar pago', 'wa', waLink(f, true)));
     if(!f.pagado) acc.append(boton('✓ Confirmar pago','verde',() => accion('pagar', f)));
     else acc.append(boton('Marcar pendiente','gris',() => accion('pendiente', f)));
     acc.append(boton('Liberar','rojo',() => { if(confirm(`¿Liberar el número ${pad(f.numero)} de ${f.nombre}? Quedará disponible para otra persona.`)) accion('liberar', f); }));
     c.appendChild(d);
   });
 }
+function mismos(f){ const k = f.telefono.replace(/\D/g,''); return filas.filter(x => x.telefono.replace(/\D/g,'') === k && x.nombre.trim().toLowerCase() === f.nombre.trim().toLowerCase()); }
+function listaNum(arr){ const n = arr.map(x => pad(x.numero)); return n.length > 1 ? n.slice(0,-1).join(', ') + ' y ' + n[n.length-1] : n[0]; }
+function waLink(f, pagado){
+  const tel = f.telefono.replace(/\D/g,''); const dest = tel.length === 10 ? '57' + tel : tel;
+  const todos = mismos(f).sort((a,b) => a.numero - b.numero);
+  const nombre = f.nombre.trim().split(/\s+/)[0];
+  let msg;
+  if(!pagado){
+    const pend = todos.filter(x => !x.pagado);
+    const pl = pend.length > 1;
+    msg = `Hola ${nombre} 👋 Recibimos el apartado de ${pl?'tus números':'tu número'} *${listaNum(pend)}* de la rifa del ${cfg.premio}.\nTotal: *${fmt(pend.length * cfg.precio)}*\n\n⚠️ Aún falta confirmar tu pago.`
+      + (cfg.llaveNu ? `\nPaga a la llave Nu *${cfg.llaveNu}*` : '') + (cfg.nequi ? `${cfg.llaveNu?' o ':'\nPaga a '}Nequi *${cfg.nequi}*` : '')
+      + ` y envíanos la captura.\n\nSi no se paga antes del sorteo (${cfg.fechaSorteo}), ${pl?'los números no participan':'el número no participa'}.`;
+  } else {
+    const pag = todos.filter(x => x.pagado);
+    const pl = pag.length > 1;
+    msg = `¡Listo ${nombre}! ✅ Confirmamos tu pago.\n${pl?'Tus números':'Tu número'} *${listaNum(pag)}* ya ${pl?'están':'está'} participando en la rifa del ${cfg.premio}.\n\nSe juega por ${cfg.loteria} el ${cfg.fechaSorteo}. ¡Mucha suerte! 🍀`;
+  }
+  return `https://wa.me/${dest}?text=${encodeURIComponent(msg)}`;
+}
+function enlace(t, cls, href){ const a = document.createElement('a'); a.className = 'btn sm ' + cls; a.textContent = t; a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none'; return a; }
 function boton(t, cls, fn){ const b = document.createElement('button'); b.className = 'btn sm ' + cls; b.textContent = t; b.onclick = async () => { b.disabled = true; await fn(); b.disabled = false; }; return b; }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
