@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel · Rifa Reloj TEMPUS</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--negro:#05070d;--azul2:#1d4ed8;--cielo:#60a5fa;--gris:#94a3b8;--linea:rgba(148,163,184,.18);--verde:#22c55e;--ambar:#f59e0b}
+*{box-sizing:border-box;margin:0}
+body{font-family:Montserrat,system-ui,sans-serif;background:var(--negro);color:#f8fafc;min-height:100vh;
+  background-image:radial-gradient(ellipse at top,rgba(29,78,216,.25),transparent 60%)}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:1.5rem;font-weight:900}
+h1 span{color:var(--cielo)}
+.card{background:linear-gradient(160deg,#0d1b3a,#060a14);border:1px solid rgba(96,165,250,.3);border-radius:20px;padding:20px}
+#login{max-width:380px;margin:12vh auto 0;text-align:center}
+#login p{color:var(--gris);font-size:.9rem;margin:8px 0 18px}
+input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--linea);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:1rem}
+.btn{padding:12px 16px;border:none;border-radius:12px;font:800 .85rem Montserrat,sans-serif;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--azul2),var(--cielo))}
+.btn.full{width:100%;margin-top:12px;padding:14px}
+.btn.sm{padding:8px 11px;font-size:.75rem;border-radius:9px}
+.btn.verde{background:var(--verde);color:#04210f}
+.btn.gris{background:rgba(255,255,255,.1)}
+.btn.rojo{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+.btn:disabled{opacity:.5;cursor:wait}
+.err{color:#fca5a5;font-size:.85rem;margin-top:10px;min-height:1em}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.stat{padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--linea)}
+.stat small{display:block;color:var(--gris);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+.stat b{font-size:1.5rem}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:10px}
+.n{aspect-ratio:1;border:none;border-radius:8px;font:800 clamp(.7rem,2.5vw,1rem) Montserrat,sans-serif;background:#e2e8f0;color:#05070d;cursor:default}
+.n.pendiente{background:var(--ambar);color:#451a03;cursor:pointer}
+.n.pagado{background:var(--verde);color:#04210f;cursor:pointer}
+.ley{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--gris);margin-bottom:4px}
+.ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
+.filtros button{padding:9px 14px;border-radius:999px;border:1px solid var(--linea);background:transparent;color:#cbd5e1;font:600 .8rem Montserrat,sans-serif;cursor:pointer}
+.filtros button.on{background:#fff;color:#05070d}
+.filtros input{flex:1;min-width:160px;padding:9px 14px;border-radius:999px;font-size:.85rem}
+.lista{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:62px 1fr auto;gap:14px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--linea)}
+.item.hl{outline:2px solid var(--cielo)}
+.num{display:grid;place-items:center;height:56px;border-radius:14px;font-size:1.4rem;font-weight:900;color:#05070d;background:#fff}
+.item .det b{display:block}
+.item .det span{display:block;font-size:.8rem;color:var(--gris)}
+.item .det a{color:var(--cielo);text-decoration:none}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.7rem;font-weight:800;margin-left:6px;vertical-align:2px}
+.badge.p{background:rgba(34,197,94,.18);color:#86efac}
+.badge.a{background:rgba(245,158,11,.18);color:#fcd34d}
+.acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:640px){.item{grid-template-columns:56px 1fr}.acc{grid-column:1/-1;justify-content:stretch}.acc .btn{flex:1}}
+.vacio{text-align:center;color:var(--gris);padding:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="login" class="card">
+    <h1>Panel de la <span>rifa</span></h1>
+    <p>Solo para el organizador</p>
+    <form id="fLogin">
+      <input id="clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+      <button class="btn full">Entrar</button>
+      <p class="err" id="errLogin"></p>
+    </form>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="top">
+      <h1>Panel de la <span>rifa</span></h1>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm gris" id="recargar">↻ Actualizar</button>
+        <button class="btn sm gris" id="salir">Salir</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>Pagados</small><b id="sPag">0</b></div>
+      <div class="stat"><small>Pendientes de pago</small><b id="sPen">0</b></div>
+      <div class="stat"><small>Libres</small><b id="sLib">100</b></div>
+      <div class="stat"><small>Recaudado</small><b id="sDin">$0</b></div>
+    </div>
+
+    <div class="card">
+      <div class="ley">
+        <span><i style="background:#e2e8f0"></i>Libre</span>
+        <span><i style="background:var(--ambar)"></i>Apartado · falta pago</span>
+        <span><i style="background:var(--verde)"></i>Pagado · juega</span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="filtros">
+      <button data-f="todos" class="on">Todos</button>
+      <button data-f="pendiente">Pendientes</button>
+      <button data-f="pagado">Pagados</button>
+      <input id="buscar" placeholder="Buscar nombre, teléfono o número…">
+    </div>
+    <div class="lista" id="lista"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const fmt = n => '$' + Number(n).toLocaleString('es-CO');
+let cfg, clave = sessionStorage.getItem('clave') || '', filas = [], filtro = 'todos';
+
+async function api(params){
+  const r = await fetch(cfg.apiUrl + '?' + new URLSearchParams(params) + '&t=' + Date.now());
+  return r.json();
+}
+async function post(body){
+  const r = await fetch(cfg.apiUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  return r.json();
+}
+
+async function iniciar(){
+  cfg = await (await fetch('numeros.json?t=' + Date.now(), {cache:'no-store'})).json();
+  if(!cfg.apiUrl){ $('errLogin').textContent = 'Falta conectar la hoja de Google (apiUrl en numeros.json).'; return; }
+  if(clave) entrar();
+}
+
+async function entrar(){
+  $('errLogin').textContent = 'Cargando…';
+  try{
+    const r = await api({clave});
+    if(!r.ok){ $('errLogin').textContent = 'Contraseña incorrecta'; sessionStorage.removeItem('clave'); return; }
+    sessionStorage.setItem('clave', clave);
+    filas = r.filas; $('login').hidden = true; $('panel').hidden = false; pintar();
+  }catch(e){ $('errLogin').textContent = 'Error de conexión'; }
+}
+$('fLogin').onsubmit = e => { e.preventDefault(); clave = $('clave').value; entrar(); };
+$('salir').onclick = () => { sessionStorage.removeItem('clave'); location.reload(); };
+$('recargar').onclick = entrar;
+
+function pintar(){
+  const mapa = {}; filas.forEach(f => mapa[f.numero] = f);
+  const g = $('grid'); g.innerHTML = '';
+  for(let i=0;i<100;i++){
+    const b = document.createElement('button'); b.className = 'n'; b.textContent = pad(i);
+    const f = mapa[i];
+    if(f){ b.classList.add(f.pagado ? 'pagado' : 'pendiente'); b.title = f.nombre;
+      b.onclick = () => { $('buscar').value = pad(i); filtro = 'todos'; marcarFiltro(); lista(); document.querySelector('.item')?.scrollIntoView({behavior:'smooth',block:'center'}); }; }
+    g.appendChild(b);
+  }
+  const pag = filas.filter(f => f.pagado).length;
+  $('sPag').textContent = pag; $('sPen').textContent = filas.length - pag;
+  $('sLib').textContent = 100 - filas.length; $('sDin').textContent = fmt(pag * cfg.precio);
+  lista();
+}
+
+function lista(){
+  const q = $('buscar').value.trim().toLowerCase();
+  const l = filas
+    .filter(f => filtro === 'todos' || (filtro === 'pagado') === f.pagado)
+    .filter(f => !q || pad(f.numero) === q.padStart(2,'0') || f.nombre.toLowerCase().includes(q) || f.telefono.includes(q))
+    .sort((a,b) => a.pagado - b.pagado || a.numero - b.numero);
+  const c = $('lista');
+  if(!l.length){ c.innerHTML = '<p class="vacio">No hay números aquí todavía.</p>'; return; }
+  c.innerHTML = '';
+  l.forEach(f => {
+    const tel = f.telefono.replace(/\D/g,'');
+    const d = document.createElement('div'); d.className = 'item';
+    d.innerHTML = `
+      <div class="num">${pad(f.numero)}</div>
+      <div class="det">
+        <b>${esc(f.nombre)}<span class="badge ${f.pagado?'p':'a'}" style="display:inline-block">${f.pagado?'PAGADO':'FALTA PAGO'}</span></b>
+        <span>📞 <a href="https://wa.me/${tel.length===10?'57'+tel:tel}" target="_blank">${esc(f.telefono)}</a></span>
+        <span>📍 ${esc(f.direccion)}</span>
+        <span>🕒 ${new Date(f.fecha).toLocaleString('es-CO')}</span>
+      </div>
+      <div class="acc"></div>`;
+    const acc = d.querySelector('.acc');
+    if(!f.pagado) acc.append(boton('✓ Confirmar pago','verde',() => accion('pagar', f)));
+    else acc.append(boton('Marcar pendiente','gris',() => accion('pendiente', f)));
+    acc.append(boton('Liberar','rojo',() => { if(confirm(`¿Liberar el número ${pad(f.numero)} de ${f.nombre}? Quedará disponible para otra persona.`)) accion('liberar', f); }));
+    c.appendChild(d);
+  });
+}
+function boton(t, cls, fn){ const b = document.createElement('button'); b.className = 'btn sm ' + cls; b.textContent = t; b.onclick = async () => { b.disabled = true; await fn(); b.disabled = false; }; return b; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+async function accion(a, f){
+  const r = await post({accion:a, numero:f.numero, clave});
+  if(!r.ok){ alert('No se pudo: ' + (r.error || 'error')); return; }
+  await entrar();
+}
+
+function marcarFiltro(){ document.querySelectorAll('.filtros button').forEach(b => b.classList.toggle('on', b.dataset.f === filtro)); }
+document.querySelectorAll('.filtros button').forEach(b => b.onclick = () => { filtro = b.dataset.f; marcarFiltro(); lista(); });
+$('buscar').oninput = lista;
+
+iniciar();
+</script>
+</body>
+</html>

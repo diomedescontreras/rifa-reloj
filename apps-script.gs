@@ -1,10 +1,11 @@
 /**
  * Backend gratuito de la rifa (Google Sheets + Apps Script).
- * Hoja "Rifa" con columnas: Numero | Nombre | Telefono | Direccion | Fecha | Estado
- * Estado: "Apartado" (al escoger), "Pagado" (lo cambias tú al recibir el pago).
- * Para liberar un número que no pagaron: borra la fila completa.
- * La página pública SOLO recibe número y estado, nunca los datos personales.
+ * Hoja "Rifa": Numero | Nombre | Telefono | Direccion | Fecha | Estado
+ *
+ * ⚠️ CAMBIA ESTA CLAVE antes de implementar. Es la contraseña de tu panel (admin.html).
+ *    No la compartas. Este archivo en GitHub NO tiene tu clave real.
  */
+const CLAVE = 'CAMBIA-ESTA-CLAVE';
 const HOJA = 'Rifa';
 
 function hoja_() {
@@ -18,16 +19,21 @@ function hoja_() {
   return sh;
 }
 
-function estados_() {
-  const filas = hoja_().getDataRange().getValues().slice(1);
-  const out = {};
-  filas.forEach(f => {
-    if (f[0] === '' || f[0] === null) return;
-    const n = Number(f[0]);
-    const e = String(f[5]).trim().toLowerCase();
-    if (e === 'liberado') return;
-    out[n] = e === 'pagado' ? 'pagado' : 'apartado';
-  });
+// Filas activas (sin liberados), con su número de fila en la hoja
+function filas_() {
+  const v = hoja_().getDataRange().getValues();
+  const out = [];
+  for (let i = 1; i < v.length; i++) {
+    const f = v[i];
+    if (f[0] === '' || f[0] === null) continue;
+    const estado = String(f[5]).trim().toLowerCase();
+    if (estado === 'liberado') continue;
+    out.push({
+      fila: i + 1, numero: Number(f[0]), nombre: String(f[1]), telefono: String(f[2]),
+      direccion: String(f[3]), fecha: f[4] instanceof Date ? f[4].toISOString() : String(f[4]),
+      pagado: estado === 'pagado'
+    });
+  }
   return out;
 }
 
@@ -35,8 +41,18 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet() {
-  return json_({ ok: true, estados: estados_() });
+function esAdmin_(clave) {
+  return CLAVE !== 'CAMBIA-ESTA-CLAVE' && String(clave) === CLAVE;
+}
+
+// Público: solo dice qué números están ocupados (sin datos ni estado de pago)
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.clave !== undefined) {
+    if (!esAdmin_(p.clave)) return json_({ ok: false, error: 'clave' });
+    return json_({ ok: true, filas: filas_() });
+  }
+  return json_({ ok: true, ocupados: filas_().map(f => f.numero) });
 }
 
 function doPost(e) {
@@ -44,14 +60,29 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
+
+    // Acciones del panel de administración
+    if (d.accion) {
+      if (!esAdmin_(d.clave)) return json_({ ok: false, error: 'clave' });
+      const n = Number(d.numero);
+      const f = filas_().find(x => x.numero === n);
+      if (!f) return json_({ ok: false, error: 'No existe' });
+      const sh = hoja_();
+      if (d.accion === 'pagar') sh.getRange(f.fila, 6).setValue('Pagado');
+      else if (d.accion === 'pendiente') sh.getRange(f.fila, 6).setValue('Apartado');
+      else if (d.accion === 'liberar') sh.getRange(f.fila, 6).setValue('Liberado');
+      return json_({ ok: true });
+    }
+
+    // Apartar números (público)
     const lista = [...new Set((d.numeros || [d.numero]).map(Number))];
     const nombre = String(d.nombre || '').trim().slice(0, 100);
     const tel = String(d.telefono || '').trim().slice(0, 30);
     const dir = String(d.direccion || '').trim().slice(0, 200);
     const validos = lista.length > 0 && lista.length <= 20 && lista.every(n => Number.isInteger(n) && n >= 0 && n <= 99);
     if (!validos || !nombre || !tel || !dir) return json_({ ok: false, error: 'Datos incompletos' });
-    const est = estados_();
-    const ocupados = lista.filter(n => est[n]);
+    const tomados = new Set(filas_().map(f => f.numero));
+    const ocupados = lista.filter(n => tomados.has(n));
     if (ocupados.length) return json_({ ok: false, error: 'ocupado', ocupados: ocupados });
     const sh = hoja_(), fecha = new Date();
     lista.forEach(n => sh.appendRow([n, nombre, "'" + tel, dir, fecha, 'Apartado']));

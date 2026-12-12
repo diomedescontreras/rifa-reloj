@@ -5,6 +5,5 @@
   "precio": 8000,
   "loteria": "Sinuano Noche",
   "fechaSorteo": "24 de diciembre",
-  "apartados": [],
-  "pagados": []
+  "ocupados": []
 }

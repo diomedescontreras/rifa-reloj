@@ -66,11 +66,8 @@ section{padding:70px 0}
   color:var(--negro);background:linear-gradient(180deg,#fff,#dbe6f5);box-shadow:0 2px 0 #9fb3cf;transition:transform .15s,box-shadow .15s}
 .n:hover:not(:disabled){transform:translateY(-2px) scale(1.06);background:linear-gradient(180deg,#bfdbfe,#60a5fa);box-shadow:0 6px 16px rgba(96,165,250,.5)}
 .n:disabled{cursor:not-allowed;box-shadow:none}
-.n.apartado{background:linear-gradient(180deg,#1e3a8a,#172554);color:#93c5fd}
-.n.pagado{background:#111827;color:#475569}
-.n.apartado::after,.n.pagado::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:3px;border-radius:2px;transform:rotate(-38deg)}
-.n.apartado::after{background:#60a5fa}
-.n.pagado::after{background:#ef4444}
+.n.ocupado{background:#111827;color:#475569}
+.n.ocupado::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:3px;border-radius:2px;transform:rotate(-38deg);background:#ef4444}
 .leyenda{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px;font-size:.8rem;color:var(--gris)}
 .leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 .cargando{text-align:center;color:var(--gris);padding:30px;grid-column:1/-1}
@@ -185,8 +182,8 @@ footer{padding-bottom:120px!important}
       <div class="grid bloq" id="grid"><p class="cargando">Cargando números…</p></div>
       <div class="leyenda">
         <span><i style="background:#eef3fa"></i>Disponible</span>
-        <span><i style="background:#1e3a8a"></i>Apartado · pago pendiente</span>
-        <span><i style="background:#111827;outline:1px solid #ef4444"></i>Pagado · confirmado</span>
+        <span><i style="background:#2563eb"></i>Tu selección</span>
+        <span><i style="background:#111827;outline:1px solid #ef4444"></i>Ocupado</span>
       </div>
     </div>
   </div>
@@ -199,7 +196,7 @@ footer{padding-bottom:120px!important}
       <div class="paso"><h5>Escoge tus números</h5><p>Elige cuántos números quieres y luego tócalos en el cartón (00 al 99).</p></div>
       <div class="paso"><h5>Llena tus datos</h5><p>Nombre, teléfono y dirección. El número queda apartado para ti.</p></div>
       <div class="paso"><h5>Paga $8.000</h5><p>Envía el comprobante por WhatsApp para confirmar tu número.</p></div>
-      <div class="paso"><h5>¡Listo para jugar!</h5><p>Al verificar tu pago, tu número queda confirmado en el cartón.</p></div>
+      <div class="paso"><h5>¡Listo para jugar!</h5><p>Al verificar tu pago, te confirmamos por WhatsApp que tu número ya juega.</p></div>
     </div>
   </div>
 </section>
@@ -212,7 +209,7 @@ footer{padding-bottom:120px!important}
       <ol>
         <li>Cada número tiene un valor de <strong id="precio2">$8.000</strong>. Los números van del <strong>00 al 99</strong>.</li>
         <li>Al escoger un número y registrar tus datos, el número queda <strong>apartado</strong> y nadie más puede escogerlo.</li>
-        <li>El número solo participa cuando el organizador <strong>confirma el pago</strong>. En el cartón aparecerá como <strong>Pagado</strong>.</li>
+        <li>El número solo participa cuando el organizador <strong>confirma el pago</strong>. Te avisaremos por WhatsApp cuando tu pago esté confirmado.</li>
         <li>Los números apartados que <strong>no se paguen</strong> pueden ser liberados para que otra persona los compre.</li>
         <li>La rifa se juega con las <strong>dos últimas cifras</strong> del resultado de la lotería <strong id="loteria2">Sinuano Noche</strong> del <strong id="fecha2">24 de diciembre</strong>.</li>
         <li>Si el número ganador no fue vendido o no fue pagado, <strong>el premio no se entrega</strong> por ese número.</li>
@@ -280,11 +277,10 @@ async function cargar(){
     const nuevo = {};
     if(cfg.apiUrl){
       const r = await (await fetch(cfg.apiUrl + '?t=' + Date.now())).json();
-      Object.assign(nuevo, r.estados || {});
+      (r.ocupados || []).forEach(n => nuevo[n] = 'ocupado');
     } else {
       const j = await (await fetch('numeros.json?t=' + Date.now(), {cache:'no-store'})).json();
-      j.apartados.forEach(n => nuevo[n] = 'apartado');
-      j.pagados.forEach(n => nuevo[n] = 'pagado');
+      (j.ocupados || []).forEach(n => nuevo[n] = 'ocupado');
     }
     estados = nuevo;
   }catch(e){ console.error(e); }
@@ -311,7 +307,7 @@ function pintar(){
     const b = document.createElement('button');
     b.className = 'n'; b.textContent = pad(i);
     const e = estados[i];
-    if(e){ b.classList.add(e); b.disabled = true; b.title = e === 'pagado' ? 'Pagado' : 'Apartado'; }
+    if(e){ b.classList.add('ocupado'); b.disabled = true; b.title = 'Ocupado'; }
     else {
       disp++;
       if(sel.includes(i)) b.classList.add('sel');
@@ -375,7 +371,7 @@ $('form').onsubmit = async ev => {
     $('okNum').textContent = lista; $('okPrecio').textContent = total;
     $('paso1').hidden = true; $('paso2').hidden = false;
     $('form').reset();
-    numeros.forEach(n => estados[n] = 'apartado');
+    numeros.forEach(n => estados[n] = 'ocupado');
     sel = []; cantidad = 0; pintarCantidad(); pintar();
     cargar();
   }catch(e){
