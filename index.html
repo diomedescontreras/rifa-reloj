@@ -118,6 +118,28 @@ textarea{resize:vertical;min-height:70px}
 .btn:disabled{opacity:.6;cursor:wait}
 .error{color:#fca5a5;font-size:.85rem;margin-top:10px;text-align:center;min-height:1em}
 .ok-icon{font-size:3rem;text-align:center}
+.paso-titulo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.95rem;margin:4px 0 12px}
+.paso-titulo i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal;background:linear-gradient(135deg,var(--azul2),var(--cielo))}
+.cantidad{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.cant{flex:1;min-width:54px;padding:12px 6px;border-radius:12px;border:1px solid rgba(96,165,250,.35);background:rgba(255,255,255,.05);color:#fff;font:800 1.1rem Montserrat,sans-serif;cursor:pointer;transition:.15s}
+.cant small{display:block;font-size:.65rem;font-weight:600;color:var(--gris)}
+.cant:hover{border-color:var(--cielo)}
+.cant.activo{background:linear-gradient(135deg,var(--azul2),var(--cielo));border-color:transparent}
+.cant.activo small{color:#e0ecff}
+.grid.bloq .n:not(:disabled){opacity:.45}
+.n.sel{background:linear-gradient(180deg,#60a5fa,#1d4ed8)!important;color:#fff;transform:scale(1.06);box-shadow:0 0 0 3px #fff,0 6px 18px rgba(96,165,250,.6)}
+.aviso{text-align:center;font-size:.85rem;color:var(--cielo);min-height:1.3em;margin-bottom:10px}
+.barra{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);width:min(640px,94vw);display:flex;align-items:center;gap:12px;padding:12px 14px 12px 20px;border-radius:18px;
+  background:rgba(8,14,30,.92);backdrop-filter:blur(10px);border:1px solid rgba(96,165,250,.45);box-shadow:0 20px 50px rgba(0,0,0,.6);transition:transform .3s;z-index:20}
+.barra.ver{transform:translate(-50%,0)}
+.barra .info{flex:1;font-size:.85rem;line-height:1.35}
+.barra .info b{font-size:1.05rem}
+.barra .btn{flex:none;padding:13px 20px}
+.chips-num{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.chips-num span{display:grid;place-items:center;min-width:54px;height:54px;padding:0 8px;border-radius:14px;font-size:1.4rem;font-weight:900;color:var(--negro);background:linear-gradient(180deg,#fff,#bfdbfe);box-shadow:0 0 20px rgba(96,165,250,.45)}
+.total{text-align:center;margin-bottom:6px;font-size:.95rem}
+.total b{font-size:1.25rem;color:var(--cielo)}
+footer{padding-bottom:120px!important}
 </style>
 </head>
 <body>
@@ -156,7 +178,11 @@ textarea{resize:vertical;min-height:70px}
         <h4>Cartón de la rifa</h4>
         <div class="contador">Disponibles <b id="disp">–</b> / 100</div>
       </div>
-      <div class="grid" id="grid"><p class="cargando">Cargando números…</p></div>
+      <p class="paso-titulo"><i>1</i>¿Cuántos números vas a comprar?</p>
+      <div class="cantidad" id="cantidad"></div>
+      <p class="paso-titulo"><i>2</i>Escoge tus números en el cartón</p>
+      <p class="aviso" id="aviso">Primero selecciona la cantidad de números ☝️</p>
+      <div class="grid bloq" id="grid"><p class="cargando">Cargando números…</p></div>
       <div class="leyenda">
         <span><i style="background:#eef3fa"></i>Disponible</span>
         <span><i style="background:#1e3a8a"></i>Apartado · pago pendiente</span>
@@ -170,7 +196,7 @@ textarea{resize:vertical;min-height:70px}
   <div class="wrap">
     <div class="titulo"><h3>¿Cómo participar?</h3><div class="linea"></div></div>
     <div class="pasos">
-      <div class="paso"><h5>Escoge tu número</h5><p>Toca cualquier número libre del cartón (00 al 99).</p></div>
+      <div class="paso"><h5>Escoge tus números</h5><p>Elige cuántos números quieres y luego tócalos en el cartón (00 al 99).</p></div>
       <div class="paso"><h5>Llena tus datos</h5><p>Nombre, teléfono y dirección. El número queda apartado para ti.</p></div>
       <div class="paso"><h5>Paga $8.000</h5><p>Envía el comprobante por WhatsApp para confirmar tu número.</p></div>
       <div class="paso"><h5>¡Listo para jugar!</h5><p>Al verificar tu pago, tu número queda confirmado en el cartón.</p></div>
@@ -197,12 +223,18 @@ textarea{resize:vertical;min-height:70px}
   </div>
 </section>
 
+<div class="barra" id="barra">
+  <div class="info">Seleccionados: <b id="selTxt">–</b><br>Total: <b id="totTxt">$0</b></div>
+  <button class="btn btn-pri" id="continuar" disabled>Continuar</button>
+</div>
+
 <footer>Rifa Reloj TEMPUS · ¿Dudas? Escríbenos por <a id="waFooter" href="#" style="color:var(--cielo)">WhatsApp</a></footer>
 
 <dialog id="dlg">
   <div class="modal" id="paso1">
-    <div class="modal-num" id="dnum">00</div>
-    <h3>Apartar este número</h3>
+    <div class="chips-num" id="dnum"></div>
+    <p class="total">Total a pagar: <b id="dtotal"></b></p>
+    <h3>Apartar mis números</h3>
     <p class="sub">Llena tus datos para reservarlo</p>
     <form id="form">
       <label for="nombre">Nombre completo</label>
@@ -211,18 +243,18 @@ textarea{resize:vertical;min-height:70px}
       <input id="telefono" required type="tel" autocomplete="tel" inputmode="tel" maxlength="30">
       <label for="direccion">Dirección</label>
       <textarea id="direccion" required autocomplete="street-address" maxlength="200"></textarea>
-      <label class="check"><input type="checkbox" required> Acepto las reglas: si no pago antes del sorteo, mi número no gana.</label>
+      <label class="check"><input type="checkbox" required> Acepto las reglas: si no pago antes del sorteo, mis números no ganan.</label>
       <p class="error" id="err"></p>
       <div class="acciones">
         <button type="button" class="btn btn-sec" id="cancel">Cancelar</button>
-        <button class="btn btn-pri" id="enviar">Apartar número</button>
+        <button class="btn btn-pri" id="enviar">Apartar números</button>
       </div>
     </form>
   </div>
   <div class="modal" id="paso2" hidden>
     <div class="ok-icon">✅</div>
-    <h3>¡Número <span id="okNum"></span> apartado!</h3>
-    <p class="sub">Ahora envía tu pago de <b id="okPrecio"></b> y el comprobante por WhatsApp. Tu número participa solo cuando se confirme el pago.</p>
+    <h3>¡Números <span id="okNum"></span> apartados!</h3>
+    <p class="sub">Ahora envía tu pago de <b id="okPrecio"></b> y el comprobante por WhatsApp. Tus números participan solo cuando se confirme el pago.</p>
     <a class="btn btn-wa" id="waBtn" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
     <div class="acciones"><button type="button" class="btn btn-sec" id="cerrar">Cerrar</button></div>
   </div>
@@ -232,7 +264,8 @@ textarea{resize:vertical;min-height:70px}
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
 const fmt = n => '$' + Number(n).toLocaleString('es-CO');
-let cfg, elegido;
+const OPCIONES = [1,2,3,4,5,10];
+let cfg, cantidad = 0, sel = [], estados = {};
 
 async function cargar(){
   if(!cfg){
@@ -241,64 +274,114 @@ async function cargar(){
     ['loteria','loteria2'].forEach(i => $(i).textContent = cfg.loteria);
     ['fecha','fecha2'].forEach(i => $(i).textContent = cfg.fechaSorteo);
     $('waFooter').href = 'https://wa.me/' + cfg.whatsapp;
+    pintarCantidad();
   }
-  let estados = {};
   try{
+    const nuevo = {};
     if(cfg.apiUrl){
       const r = await (await fetch(cfg.apiUrl + '?t=' + Date.now())).json();
-      estados = r.estados || {};
+      Object.assign(nuevo, r.estados || {});
     } else {
       const j = await (await fetch('numeros.json?t=' + Date.now(), {cache:'no-store'})).json();
-      j.apartados.forEach(n => estados[n] = 'apartado');
-      j.pagados.forEach(n => estados[n] = 'pagado');
+      j.apartados.forEach(n => nuevo[n] = 'apartado');
+      j.pagados.forEach(n => nuevo[n] = 'pagado');
     }
+    estados = nuevo;
   }catch(e){ console.error(e); }
-  pintar(estados);
+  sel = sel.filter(n => !estados[n]);
+  pintar();
 }
 
-function pintar(estados){
+function pintarCantidad(){
+  const c = $('cantidad'); c.innerHTML = '';
+  OPCIONES.forEach(q => {
+    const b = document.createElement('button');
+    b.className = 'cant' + (q === cantidad ? ' activo' : '');
+    b.innerHTML = `${q}<small>${fmt(q * cfg.precio)}</small>`;
+    b.onclick = () => { cantidad = q; sel = sel.slice(0, q); pintarCantidad(); pintar(); };
+    c.appendChild(b);
+  });
+}
+
+function pintar(){
   const g = $('grid'); g.innerHTML = '';
+  g.classList.toggle('bloq', !cantidad);
   let disp = 0;
   for(let i=0;i<100;i++){
     const b = document.createElement('button');
     b.className = 'n'; b.textContent = pad(i);
     const e = estados[i];
     if(e){ b.classList.add(e); b.disabled = true; b.title = e === 'pagado' ? 'Pagado' : 'Apartado'; }
-    else { disp++; b.onclick = () => abrir(i); }
+    else {
+      disp++;
+      if(sel.includes(i)) b.classList.add('sel');
+      b.onclick = () => tocar(i);
+    }
     g.appendChild(b);
   }
   $('disp').textContent = disp;
+  actualizar();
 }
 
-function abrir(i){
-  elegido = i; $('dnum').textContent = pad(i); $('err').textContent = '';
-  $('paso1').hidden = false; $('paso2').hidden = true; $('dlg').showModal();
+function tocar(i){
+  if(!cantidad){ $('aviso').textContent = '☝️ Primero selecciona cuántos números vas a comprar'; $('cantidad').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+  if(sel.includes(i)) sel = sel.filter(n => n !== i);
+  else if(sel.length < cantidad) sel.push(i);
+  else if(cantidad === 1) sel = [i];
+  else { $('aviso').textContent = `Ya escogiste ${cantidad}. Toca uno de tus números para cambiarlo.`; return; }
+  pintar();
 }
+
+function actualizar(){
+  const falta = cantidad - sel.length;
+  $('aviso').textContent = !cantidad ? 'Primero selecciona la cantidad de números ☝️'
+    : falta > 0 ? `Te falta${falta>1?'n':''} ${falta} número${falta>1?'s':''} por escoger` : '¡Listo! Presiona Continuar 👇';
+  $('selTxt').textContent = sel.length ? sel.slice().sort((a,b)=>a-b).map(pad).join(', ') + ` (${sel.length}/${cantidad})` : `0/${cantidad || '–'}`;
+  $('totTxt').textContent = fmt(sel.length * (cfg ? cfg.precio : 0));
+  $('continuar').disabled = !cantidad || sel.length !== cantidad;
+  $('barra').classList.toggle('ver', cantidad > 0);
+}
+
+$('continuar').onclick = () => {
+  const ord = sel.slice().sort((a,b)=>a-b);
+  $('dnum').innerHTML = ord.map(n => `<span>${pad(n)}</span>`).join('');
+  $('dtotal').textContent = fmt(ord.length * cfg.precio);
+  $('err').textContent = '';
+  $('paso1').hidden = false; $('paso2').hidden = true; $('dlg').showModal();
+};
 $('cancel').onclick = $('cerrar').onclick = () => $('dlg').close();
 
 $('form').onsubmit = async ev => {
   ev.preventDefault();
-  const datos = {numero: elegido, nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim(), direccion: $('direccion').value.trim()};
+  const numeros = sel.slice().sort((a,b)=>a-b);
+  const datos = {numeros, nombre: $('nombre').value.trim(), telefono: $('telefono').value.trim(), direccion: $('direccion').value.trim()};
   $('enviar').disabled = true; $('enviar').textContent = 'Apartando…'; $('err').textContent = '';
   try{
     if(cfg.apiUrl){
       const r = await (await fetch(cfg.apiUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(datos)})).json();
       if(!r.ok){
-        $('err').textContent = r.error === 'ocupado' ? 'Ese número acaba de ser apartado por otra persona. Escoge otro.' : 'Revisa tus datos e intenta de nuevo.';
-        if(r.error === 'ocupado') cargar();
+        if(r.error === 'ocupado'){
+          $('err').textContent = `El número ${(r.ocupados||[]).map(pad).join(', ')} acaba de ser apartado por otra persona. Cambia ese número.`;
+          await cargar();
+          setTimeout(() => $('dlg').close(), 2500);
+        } else $('err').textContent = 'Revisa tus datos e intenta de nuevo.';
         return;
       }
     }
-    const msg = `¡Hola! Aparté el número *${pad(elegido)}* de la rifa del ${cfg.premio} (${fmt(cfg.precio)}).\n\nNombre: ${datos.nombre}\nTeléfono: ${datos.telefono}\nDirección: ${datos.direccion}\n\nTe envío el comprobante de pago.`;
+    const lista = numeros.map(pad).join(', ');
+    const total = fmt(numeros.length * cfg.precio);
+    const msg = `¡Hola! Aparté ${numeros.length > 1 ? 'los números' : 'el número'} *${lista}* de la rifa del ${cfg.premio}.\nTotal: ${total}\n\nNombre: ${datos.nombre}\nTeléfono: ${datos.telefono}\nDirección: ${datos.direccion}\n\nTe envío el comprobante de pago.`;
     $('waBtn').href = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(msg)}`;
-    $('okNum').textContent = pad(elegido); $('okPrecio').textContent = fmt(cfg.precio);
+    $('okNum').textContent = lista; $('okPrecio').textContent = total;
     $('paso1').hidden = true; $('paso2').hidden = false;
     $('form').reset();
+    numeros.forEach(n => estados[n] = 'apartado');
+    sel = []; cantidad = 0; pintarCantidad(); pintar();
     cargar();
   }catch(e){
     $('err').textContent = 'No hay conexión. Intenta de nuevo.';
   }finally{
-    $('enviar').disabled = false; $('enviar').textContent = 'Apartar número';
+    $('enviar').disabled = false; $('enviar').textContent = 'Apartar números';
   }
 };
 

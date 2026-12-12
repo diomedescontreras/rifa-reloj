@@ -44,13 +44,17 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
-    const n = Number(d.numero);
+    const lista = [...new Set((d.numeros || [d.numero]).map(Number))];
     const nombre = String(d.nombre || '').trim().slice(0, 100);
     const tel = String(d.telefono || '').trim().slice(0, 30);
     const dir = String(d.direccion || '').trim().slice(0, 200);
-    if (!(n >= 0 && n <= 99) || !nombre || !tel || !dir) return json_({ ok: false, error: 'Datos incompletos' });
-    if (estados_()[n]) return json_({ ok: false, error: 'ocupado' });
-    hoja_().appendRow([n, nombre, "'" + tel, dir, new Date(), 'Apartado']);
+    const validos = lista.length > 0 && lista.length <= 20 && lista.every(n => Number.isInteger(n) && n >= 0 && n <= 99);
+    if (!validos || !nombre || !tel || !dir) return json_({ ok: false, error: 'Datos incompletos' });
+    const est = estados_();
+    const ocupados = lista.filter(n => est[n]);
+    if (ocupados.length) return json_({ ok: false, error: 'ocupado', ocupados: ocupados });
+    const sh = hoja_(), fecha = new Date();
+    lista.forEach(n => sh.appendRow([n, nombre, "'" + tel, dir, fecha, 'Apartado']));
     return json_({ ok: true });
   } finally {
     lock.releaseLock();
